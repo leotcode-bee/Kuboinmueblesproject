@@ -2,6 +2,34 @@
 // SIMULADOR DE FINANCIAMIENTO DIRECTO - KUBO INMUEBLES
 // ==========================================================================
 
+function syncSimulatorOptions() {
+  const developmentSelect = document.getElementById('developmentSelect');
+  if (!developmentSelect || typeof developments === 'undefined') return;
+
+  const previousSelectedId = developmentSelect.dataset.selectedId;
+
+  // Ordenar de menor a mayor precio para mantener claridad visual
+  const sortedDevs = [...developments].sort((a, b) => a.price - b.price);
+
+  developmentSelect.innerHTML = sortedDevs.map(dev => {
+    const isSold = dev.badge.toLowerCase() === 'vendido';
+    const label = isSold
+      ? `${dev.name} — VENDIDO`
+      : `${dev.name} — $${dev.price.toLocaleString('es-MX')} (${dev.sizeLabel})`;
+    return `<option value="${dev.price}" data-id="${dev.id}" ${isSold ? 'disabled' : ''}>${label}</option>`;
+  }).join('');
+
+  // Restaurar selección previa si sigue disponible, o elegir el primer disponible
+  const availableOptions = Array.from(developmentSelect.options).filter(opt => !opt.disabled);
+  const matchingOption = availableOptions.find(opt => opt.dataset.id === previousSelectedId);
+
+  if (matchingOption) {
+    matchingOption.selected = true;
+  } else if (availableOptions.length > 0) {
+    availableOptions[0].selected = true;
+  }
+}
+
 function initSimulator() {
   const developmentSelect = document.getElementById('developmentSelect');
   const downPaymentInput = document.getElementById('downPaymentInput');
@@ -17,11 +45,11 @@ function initSimulator() {
 
   if (!developmentSelect || !downPaymentInput || !termInput) return;
 
-  // Asignar estilos personalizados a los sliders activos
+  syncSimulatorOptions();
+
   downPaymentInput.classList.add('kubo-slider');
   termInput.classList.add('kubo-slider');
 
-  // Función para pintar la barra recorrida en dorado y lo restante en oscuro
   function updateSliderFill(slider, activeColor = '#bfa37c', inactiveColor = '#382f27') {
     const min = parseFloat(slider.min) || 0;
     const max = parseFloat(slider.max) || 100;
@@ -31,16 +59,18 @@ function initSimulator() {
   }
 
   function calculateLoan() {
-    // Obtiene el precio exacto del fraccionamiento seleccionado
-    const price = parseFloat(developmentSelect.value);
+    const selectedOption = developmentSelect.options[developmentSelect.selectedIndex];
+    if (selectedOption) {
+      developmentSelect.dataset.selectedId = selectedOption.dataset.id || '';
+    }
+
+    const price = parseFloat(developmentSelect.value) || 0;
     const downPercent = parseFloat(downPaymentInput.value);
     const months = parseInt(termInput.value, 10);
 
-    // Cálculos financieros
     const downPaymentPesos = price * (downPercent / 100);
     const principal = price - downPaymentPesos;
 
-    // Tasa anual de referencia (~10.5% anual)
     const annualRate = 0.105;
     const monthlyRate = annualRate / 12;
 
@@ -53,37 +83,29 @@ function initSimulator() {
 
     const totalPaid = (monthlyPayment * months) + downPaymentPesos;
 
-    // Actualización de etiquetas visuales
     priceValue.textContent = `$${price.toLocaleString('es-MX')}`;
     downPaymentValue.textContent = `${downPercent}%`;
     termValue.textContent = `${months} meses`;
 
-    // Actualización de montos proyectados
     monthlyResult.textContent = `$${Math.round(monthlyPayment).toLocaleString('es-MX')}`;
     financedAmount.textContent = `$${Math.round(principal).toLocaleString('es-MX')}`;
     totalAmount.textContent = `$${Math.round(totalPaid).toLocaleString('es-MX')}`;
 
-    // Actualización de progreso visual en sliders
     updateSliderFill(downPaymentInput);
     updateSliderFill(termInput);
   }
 
-  // Escuchar cambios en el selector de terreno y en los sliders
   developmentSelect.addEventListener('change', calculateLoan);
   downPaymentInput.addEventListener('input', calculateLoan);
   termInput.addEventListener('input', calculateLoan);
 
-  // Cálculo inicial al cargar
-  calculateLoan();
-}
+  // Exponer función global para refrescar desde el panel admin
+  window.refreshSimulator = function () {
+    syncSimulatorOptions();
+    calculateLoan();
+  };
 
-// Función auxiliar opcional por si quieres preseleccionar un desarrollo desde una tarjeta
-function selectDevelopmentInSimulator(price) {
-  const developmentSelect = document.getElementById('developmentSelect');
-  if (developmentSelect) {
-    developmentSelect.value = price.toString();
-    developmentSelect.dispatchEvent(new Event('change'));
-  }
+  calculateLoan();
 }
 
 document.addEventListener('DOMContentLoaded', initSimulator);

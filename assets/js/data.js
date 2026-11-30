@@ -1,5 +1,5 @@
-// Base de datos de fraccionamientos de KUBO Inmuebles
-const developments = [
+// Base de datos inicial de fraccionamientos de KUBO Inmuebles
+const defaultDevelopments = [
   {
     id: 'el-paraje',
     name: 'El Paraje',
@@ -126,3 +126,7 @@ const developments = [
     }
   }
 ];
+
+// Cargar desde localStorage si el administrador realizó cambios previos
+const STORAGE_KEY_KUBO = 'kubo_developments_v1';
+let developments = JSON.parse(localStorage.getItem(STORAGE_KEY_KUBO)) || JSON.parse(JSON.stringify(defaultDevelopments));

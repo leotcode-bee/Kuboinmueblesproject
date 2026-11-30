@@ -422,8 +422,11 @@
         </ul>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-6 pt-8 text-center text-xs text-white/40">
-      © 2026 KUBO Inmuebles. Todos los derechos reservados.
+    <div class="max-w-7xl mx-auto px-6 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+      <span>© 2026 KUBO Inmuebles. Todos los derechos reservados.</span>
+      <button id="openAdminBtn" class="inline-flex items-center gap-1.5 text-white/50 hover:text-brand-gold transition cursor-pointer">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Acceso Admin
+      </button>
     </div>
   </footer>
 
@@ -484,11 +487,66 @@
     </div>
   </div>
 
+  <!-- MODAL PANEL DE ADMINISTRACIÓN -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="bg-[#231811] text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield" class="w-5 h-5 text-brand-gold"></i>
+          <h3 class="font-serif font-bold text-lg">Administración KUBO Inmuebles</h3>
+        </div>
+        <button id="closeAdminBtn" class="text-white/70 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Vista Login -->
+      <div id="adminLoginBox" class="p-6 md:p-8">
+        <p class="text-xs text-stone-500 mb-5">Inicia sesión para actualizar la disponibilidad y precios de los fraccionamientos.</p>
+        <form id="adminLoginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Usuario</label>
+            <input type="text" id="adminUserInput" placeholder="admin" required class="w-full bg-[#fcfaf7] border border-stone-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-gold">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Contraseña</label>
+            <input type="password" id="adminPassInput" placeholder="••••••••" required class="w-full bg-[#fcfaf7] border border-stone-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-gold">
+          </div>
+          <p id="adminLoginError" class="text-xs text-rose-600 font-medium hidden">Credenciales incorrectas. Usa admin / kubo2026.</p>
+          <button type="submit" class="w-full bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-bold uppercase tracking-wider py-3.5 rounded-xl transition shadow cursor-pointer">
+            Entrar al panel
+          </button>
+        </form>
+      </div>
+
+      <!-- Vista Dashboard -->
+      <div id="adminDashboardBox" class="p-6 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs text-stone-500">Haz clic en el estado para alternar entre <strong>Disponible</strong> y <strong>Vendido</strong>:</span>
+        </div>
+
+        <div id="adminDevList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+          <!-- Se llena desde admin.js -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-5 mt-5 border-t border-stone-100">
+          <button type="button" id="adminResetBtn" class="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer">
+            Restaurar valores originales
+          </button>
+          <button type="button" id="adminLogoutBtn" class="bg-stone-800 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- SCRIPTS MODULARES -->
   <script src="assets/js/data.js"></script>
   <script src="assets/js/simulator.js"></script>
   <script src="assets/js/map.js"></script>
   <script src="assets/js/chatbot.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/admin.js"></script>
 </body>
 </html>
